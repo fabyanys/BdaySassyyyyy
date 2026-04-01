@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday! 🎂</title>
+
+  <!-- ===== FONTS ===== -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ===== CSS VARIABLES – pastel palette ===== */
+    :root {
+      --pink:     #ffb3c6;
+      --pink-d:   #ff8fab;
+      --lavender: #cdb4db;
+      --blue:     #bde0fe;
+      --yellow:   #ffd6a5;
+      --mint:     #caffbf;
+      --white:    #fff9fc;
+      --text:     #6b4c6b;
+      --shadow:   rgba(205,180,219,.45);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ===== BODY ===== */
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #ffe4f0 0%, #e8d5f5 35%, #d4eaff 70%, #ffecd2 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='18'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E"), auto;
+    }
+
+    /* ===== CANVAS FOR CONFETTI ===== */
+    #confetti-canvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 9999;
+    }
+
+    /* ===== FLOATING ELEMENTS LAYER ===== */
+    #floaties {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+      overflow: hidden;
+    }
+    .floaty {
+      position: absolute;
+      font-size: 2rem;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== MAIN WRAPPER ===== */
+    .page { position: relative; z-index: 2; }
+
+    /* ═══════════════════════════════════════════
+       SECTION 1 – HERO
+    ═══════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 2rem 1rem;
+      position: relative;
+    }
+
+    /* Candle flames */
+    .flames { display: flex; gap: .5rem; justify-content: center; margin-bottom: -.5rem; }
+    .flame {
+      width: 14px; height: 22px;
+      background: radial-gradient(ellipse at 50% 70%, #ffe066 40%, #ffb347 70%, transparent 100%);
+      border-radius: 50% 50% 20% 20%;
+      animation: flicker 1.2s ease-in-out infinite alternate;
+      filter: blur(1px) drop-shadow(0 0 6px #ffe066);
+    }
+    .flame:nth-child(2) { animation-delay: .3s; }
+    .flame:nth-child(3) { animation-delay: .6s; }
+    @keyframes flicker {
+      0%   { transform: scaleY(1)   skewX(0deg);  }
+      50%  { transform: scaleY(.85) skewX(6deg);  }
+      100% { transform: scaleY(.95) skewX(-4deg); }
+    }
+
+    /* Cake */
+    .cake-wrap {
+      font-size: clamp(4rem, 12vw, 8rem);
+      animation: cakeBounce 2s ease-in-out infinite;
+      filter: drop-shadow(0 8px 20px var(--shadow));
+      margin-bottom: 1rem;
+    }
+    @keyframes cakeBounce {
+      0%,100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-14px) scale(1.06); }
+    }
+
+    /* Happy Birthday glowing headline */
+    .hb-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.2rem, 8vw, 5.5rem);
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ff8fab, #c77dff, #4cc9f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 10px rgba(255,143,171,.6)) drop-shadow(0 0 30px rgba(199,125,255,.3)); }
+      to   { filter: drop-shadow(0 0 25px rgba(255,143,171,.9)) drop-shadow(0 0 60px rgba(76,201,240,.4)); }
+    }
+
+    /* ====================================================
+       NAME LINE
+       EDIT: Change the name text inside <span id="bday-name">
+    ==================================================== */
+    .name-line {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 7vw, 4.5rem);
+      color: var(--pink-d);
+      text-shadow: 0 2px 12px rgba(255,143,171,.5);
+      margin: .3rem 0 1.2rem;
+      animation: nameWave 4s ease-in-out infinite;
+    }
+    @keyframes nameWave {
+      0%,100% { transform: rotate(-1deg) translateY(0); }
+      50%      { transform: rotate(1.5deg) translateY(-6px); }
+    }
+    #bday-name {
+      outline: none;
+      border-bottom: 3px dashed var(--pink-d);
+      padding: 0 .3rem;
+      cursor: text;
+      border-radius: 4px;
+      transition: background .2s;
+    }
+    #bday-name:focus { background: rgba(255,255,255,.5); }
+
+    /* Tagline */
+    .tagline {
+      font-size: clamp(.9rem, 2.5vw, 1.3rem);
+      color: var(--lavender);
+      letter-spacing: .08em;
+      margin-bottom: 2.4rem;
+      font-weight: 600;
+    }
+
+    /* CTA Buttons */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      padding: .85rem 2rem;
+      border: none; border-radius: 50px;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+      letter-spacing: .04em;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,.2);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s;
+    }
+    .btn:hover::after { transform: scaleX(1); }
+    .btn:hover { transform: translateY(-4px) scale(1.05); }
+    .btn:active { transform: translateY(0) scale(.97); }
+
+    .btn-surprise {
+      background: linear-gradient(135deg, var(--pink-d), var(--lavender));
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(255,143,171,.5);
+    }
+    .btn-surprise:hover { box-shadow: 0 10px 35px rgba(255,143,171,.7); }
+
+    .btn-memories {
+      background: linear-gradient(135deg, var(--blue), var(--mint));
+      color: var(--text);
+      box-shadow: 0 6px 24px rgba(189,224,254,.6);
+    }
+    .btn-memories:hover { box-shadow: 0 10px 35px rgba(189,224,254,.85); }
+
+    /* ═══════════════════════════════════════════
+       SECTION 2 – MESSAGE
+    ═══════════════════════════════════════════ */
+    #message-section {
+      padding: 5rem 1.5rem;
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+      background: rgba(255,255,255,.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 2px solid rgba(255,255,255,.45);
+      border-bottom: 2px solid rgba(255,255,255,.45);
+    }
+
+    .section-emoji { font-size: 3rem; margin-bottom: .6rem; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+
+    .section-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--pink-d);
+      margin-bottom: 2rem;
+    }
+
+    .msg-card {
+      max-width: 720px;
+      background: rgba(255,255,255,.65);
+      border-radius: 32px;
+      padding: 2.5rem 2.8rem;
+      box-shadow: 0 8px 40px var(--shadow);
+      border: 2px solid rgba(255,255,255,.8);
+      position: relative;
+    }
+    .msg-card::before {
+      content: '💌';
+      position: absolute; top: -1.5rem; left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.5rem;
+    }
+
+    /* ====================================================
+       MESSAGE TEXT
+       EDIT: Change the text inside <p id="bday-message">
+       You can also click the text in the browser to edit it live!
+    ==================================================== */
+    #bday-message {
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      line-height: 1.9;
+      color: var(--text);
+      font-weight: 500;
+      outline: none;
+      white-space: pre-wrap;
+      border-radius: 12px;
+      padding: .5rem;
+      transition: background .2s;
+    }
+    #bday-message:focus { background: rgba(255,255,255,.5); }
+
+    .edit-hint { margin-top: 1rem; font-size: .8rem; color: #b08ecb; letter-spacing: .04em; }
+
+    .stars { font-size: 1.8rem; letter-spacing: .4rem; margin-top: 1.5rem; animation: twinkle 2s ease-in-out infinite; }
+    @keyframes twinkle { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+    /* ═══════════════════════════════════════════
+       SECTION 3 – PHOTO GALLERY
+    ═══════════════════════════════════════════ */
+    #gallery-section {
+      padding: 5rem 1.5rem;
+      text-align: center;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 2.5rem auto 0;
+    }
+
+    /* ====================================================
+       PHOTOS
+       EDIT: Replace `src` URLs in each <img> tag below,
+       OR hover over any photo in the browser and click
+       "Change Photo" to upload or paste a new URL.
+    ==================================================== */
+    .photo-slot {
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(255,255,255,.5);
+      box-shadow: 0 6px 28px var(--shadow);
+      border: 3px solid rgba(255,255,255,.85);
+      transition: transform .3s, box-shadow .3s;
+      aspect-ratio: 4/3;
+      position: relative;
+      cursor: pointer;
+    }
+    .photo-slot:hover { transform: translateY(-8px) rotate(-1deg); box-shadow: 0 16px 48px var(--shadow); }
+    .photo-slot:nth-child(even):hover { transform: translateY(-8px) rotate(1deg); }
+
+    .photo-slot img { width:100%; height:100%; object-fit:cover; display:block; transition:filter .3s; }
+    .photo-slot:hover img { filter: brightness(1.05) saturate(1.1); }
+
+    .photo-overlay {
+      position: absolute; inset: 0;
+      background: rgba(255,182,203,0);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .3s;
+    }
+    .photo-slot:hover .photo-overlay { background: rgba(255,182,203,.35); }
+
+    .change-btn {
+      opacity: 0; transition: opacity .3s;
+      background: rgba(255,255,255,.9); color: var(--text);
+      border: none; border-radius: 20px;
+      padding: .45rem 1rem;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700; font-size: .82rem; cursor: pointer;
+    }
+    .photo-slot:hover .change-btn { opacity: 1; }
+
+    /* ═══════════════════════════════════════════
+       SURPRISE MODAL
+    ═══════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(107,76,107,.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: linear-gradient(145deg, #fff0f6, #f0e6ff, #e6f5ff);
+      border-radius: 36px;
+      padding: 3rem 2.5rem;
+      max-width: 480px; width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 70px rgba(107,76,107,.3);
+      border: 3px solid rgba(255,255,255,.85);
+      transform: scale(.8);
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      position: relative;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+
+    .modal-close {
+      position: absolute; top: 1rem; right: 1.2rem;
+      background: none; border: none; font-size: 1.6rem;
+      cursor: pointer; color: var(--pink-d);
+      transition: transform .2s;
+    }
+    .modal-close:hover { transform: rotate(90deg) scale(1.2); }
+
+    .surprise-emoji { font-size: 5rem; animation: spinIn 1.5s ease-out; }
+    @keyframes spinIn { from{transform:rotate(-360deg) scale(0);} to{transform:rotate(0) scale(1);} }
+
+    .surprise-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem; color: var(--pink-d);
+      margin: 1rem 0 .8rem;
+    }
+
+    /* ====================================================
+       SURPRISE MESSAGE
+       EDIT: Change the text inside <p id="surprise-msg">
+    ==================================================== */
+    #surprise-msg { font-size: 1.05rem; line-height: 1.8; color: var(--text); font-weight: 500; }
+
+    /* ═══════════════════════════════════════════
+       MUSIC PLAYER
+    ═══════════════════════════════════════════ */
+    /* ====================================================
+       MUSIC
+       EDIT: Replace the `src` in <audio id="bg-music">
+       with your own .mp3 URL or file path.
+    ==================================================== */
+    #music-player {
+      position: fixed; top: 1.2rem; right: 1.2rem;
+      z-index: 300;
+      display: flex; align-items: center; gap: .7rem;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 50px;
+      padding: .55rem 1.1rem;
+      box-shadow: 0 4px 20px var(--shadow);
+      border: 2px solid rgba(255,255,255,.85);
+      font-size: .82rem; font-weight: 700; color: var(--text);
+    }
+    #music-toggle {
+      width: 36px; height: 36px;
+      border-radius: 50%; border: none;
+      background: linear-gradient(135deg, var(--pink-d), var(--lavender));
+      color: #fff; font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 3px 12px rgba(255,143,171,.5);
+    }
+    #music-toggle:hover { transform: scale(1.15); }
+    .music-label { display: none; }
+    @media(min-width:480px){ .music-label{display:inline;} }
+
+    /* Equalizer bars */
+    .eq { display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+    .eq span { width: 3px; border-radius: 2px; background: var(--pink-d); animation: eqAnim 1s ease-in-out infinite alternate; }
+    .eq span:nth-child(1){height:60%;animation-delay:0s;}
+    .eq span:nth-child(2){height:100%;animation-delay:.2s;}
+    .eq span:nth-child(3){height:40%;animation-delay:.4s;}
+    .eq span:nth-child(4){height:80%;animation-delay:.15s;}
+    .eq.paused span { animation-play-state: paused; }
+    @keyframes eqAnim { from{height:20%;} to{height:100%;} }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      text-align: center; padding: 3rem 1rem;
+      font-size: .9rem; color: #b08ecb;
+      font-weight: 600; letter-spacing: .06em;
+    }
+    footer span { font-size: 1.1rem; }
+
+    /* ═══════════════════════════════════════════
+       PHOTO CHANGE MINI-MODAL
+    ═══════════════════════════════════════════ */
+    #photo-modal {
+      position: fixed; inset: 0;
+      background: rgba(107,76,107,.5);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 600;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    #photo-modal.open { opacity: 1; pointer-events: all; }
+
+    .photo-modal-box {
+      background: #fff0f6; border-radius: 28px;
+      padding: 2rem; max-width: 400px; width: 90%;
+      box-shadow: 0 16px 50px rgba(107,76,107,.3);
+      border: 3px solid rgba(255,255,255,.85);
+      transform: scale(.85);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      text-align: center;
+    }
+    #photo-modal.open .photo-modal-box { transform: scale(1); }
+
+    .photo-modal-box h3 { font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: var(--pink-d); margin-bottom: 1.2rem; }
+    .pm-input {
+      width: 100%; padding: .7rem 1rem;
+      border-radius: 16px; border: 2px solid var(--pink);
+      font-family: 'Quicksand', sans-serif; font-size: .95rem;
+      color: var(--text); margin-bottom: .8rem;
+      outline: none; background: rgba(255,255,255,.8);
+      transition: border-color .2s;
+    }
+    .pm-input:focus { border-color: var(--pink-d); }
+    .pm-btn-row { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+    .pm-btn {
+      font-family: 'Quicksand', sans-serif; font-weight: 700;
+      padding: .6rem 1.4rem; border-radius: 50px; border: none;
+      cursor: pointer; font-size: .9rem; transition: transform .2s;
+    }
+    .pm-btn:hover { transform: translateY(-2px); }
+    .pm-btn-apply  { background: linear-gradient(135deg,var(--pink-d),var(--lavender)); color:#fff; }
+    .pm-btn-upload { background: linear-gradient(135deg,var(--blue),var(--mint)); color:var(--text); }
+    .pm-btn-cancel { background: rgba(107,76,107,.1); color:var(--text); }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media(max-width:600px){
+      .msg-card { padding: 2rem 1.4rem; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    }
+    @media(max-width:380px){ .gallery-grid { grid-template-columns: 1fr; } }
+
+    /* ═══════════════════════════════════════════
+       SCROLL REVEAL
+    ═══════════════════════════════════════════ */
+    .reveal { opacity:0; transform:translateY(40px); transition:opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ===== CONFETTI CANVAS ===== -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ===== FLOATING BALLOONS / HEARTS / STARS ===== -->
+<div id="floaties"></div>
+
+<!--
+  ╔══════════════════════════════════════════╗
+  ║  🎵 BACKGROUND MUSIC                    ║
+  ║  Replace the src below with your .mp3   ║
+  ╚══════════════════════════════════════════╝
+-->
+<audio id="bg-music" loop>
+  <source src="https://res.cloudinary.com/dnopydlql/video/upload/v1775083568/WhatsApp_Video_2026-04-02_at_05.45.56_olnpxx.mp4" type="audio/mpeg"/>
+</audio>
+
+<!-- ===== MINI MUSIC PLAYER (top-right) ===== -->
+<div id="music-player">
+  <button id="music-toggle" title="Play / Pause">&#9654;</button>
+  <div class="eq paused" id="eq-bars">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <span class="music-label">Birthday Music 🎵</span>
+</div>
+
+<!-- ===== MAIN PAGE ===== -->
+<div class="page">
+
+  <!-- ══════════════════════════════════
+       HERO SECTION
+  ══════════════════════════════════ -->
+  <section id="hero">
+
+    <!-- Animated candle flames above cake -->
+    <div class="flames">
+      <div class="flame"></div>
+      <div class="flame"></div>
+      <div class="flame"></div>
+    </div>
+
+    <!-- Bouncing birthday cake emoji -->
+    <div class="cake-wrap">🎂</div>
+
+    <!-- Glowing "Happy Birthday!" title -->
+    <h1 class="hb-title">Happy Birthday!</h1>
+
+    <!--
+      ╔══════════════════════════════════════════╗
+      ║  ✏️ BIRTHDAY PERSON'S NAME              ║
+      ║  Edit the name below (or click it in    ║
+      ║  the browser to type directly)          ║
+      ╚══════════════════════════════════════════╝
+    -->
+    <p class="name-line">
+      <span id="bday-name" contenteditable="false" spellcheck="false">Sassy</span>
+      <span>🌸</span>
+    </p>
+
+    <p class="tagline">✨ Wishing you the most magical day ✨</p>
+
+    <!-- Interactive buttons -->
+    <div class="btn-group">
+      <button class="btn btn-surprise" onclick="openSurprise()">Click for a surprise 🎁</button>
+      <button class="btn btn-memories" onclick="scrollToGallery()">See our memories 💖</button>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════
+       MESSAGE SECTION
+  ══════════════════════════════════ -->
+  <section id="message-section">
+    <div class="section-emoji">💌</div>
+    <h2 class="section-title">A Message Just for You</h2>
+
+    <div class="msg-card reveal">
+      <!--
+        ╔══════════════════════════════════════════╗
+        ║  ✏️ BIRTHDAY MESSAGE                    ║
+        ║  Edit the paragraph below, OR click     ║
+        ║  it in the browser to type directly     ║
+        ╚══════════════════════════════════════════╝
+      -->
+      <p id="bday-message" contenteditable="false" spellcheck="false">Dear Sassy,
+
+On this special day, I want you to know how incredibly loved and cherished you are. 💖 Your smile lights up every room you walk into, and your laughter is the sweetest melody I know.
+
+You make the world a more beautiful place just by being in it. Thank you for every memory, every laugh, and every magical moment we've shared together.
+
+Here's to you — may this birthday be the beginning of your most wonderful year yet, filled with joy, adventure, and endless love. 🌟
+
+Happy Birthday, my dearest! 🎉🎂🌸</p>
+      <p class="edit-hint">✏️ Click the text above to personalize the message!</p>
+    </div>
+
+    <div class="stars">⭐ 🌟 ✨ 💫 ⭐</div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       PHOTO GALLERY
+  ══════════════════════════════════ -->
+  <section id="gallery-section">
+    <div class="section-emoji reveal">📸</div>
+    <h2 class="section-title reveal">Our Sweetest Memories</h2>
+    <p class="reveal" style="color:#b08ecb;font-weight:600;margin-top:-.5rem;margin-bottom:0">
+      Hover over a photo and click "Change Photo" to update it!
+    </p>
+
+    <!--
+      ╔══════════════════════════════════════════╗
+      ║  🖼️ PHOTOS                              ║
+      ║  Replace each img src= with your URL,   ║
+      ║  OR hover & click "Change Photo" live.  ║
+      ╚══════════════════════════════════════════╝
+    -->
+    <div class="gallery-grid" id="gallery">
+
+      <div class="photo-slot reveal" data-index="0">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.23.18_frulx9" alt="Memory 1"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(0,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="1">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.23.55_lp2tqe" alt="Memory 2"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(1,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="2">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.25.04_rfotda" alt="Memory 3"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(2,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="3">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.36.30_a00jti" alt="Memory 4"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(3,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="4">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.39.36_lhcrdh" alt="Memory 5"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(4,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="5">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.39.44_sjfacc" alt="Memory 6"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(5,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="6">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.41.28_kfscwe" alt="Memory 7"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(6,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+      <div class="photo-slot reveal" data-index="7">
+        <img src="https://res.cloudinary.com/dnopydlql/image/upload/f_auto,q_auto/WhatsApp_Image_2026-04-02_at_05.41.44_xzqzqa" alt="Memory 8"/>
+        <div class="photo-overlay">
+          <button class="change-btn" onclick="openPhotoModal(7,event)">Change Photo 📸</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       FOOTER
+  ══════════════════════════════════ -->
+  <footer>
+    Made with <span>💖</span> especially for you &nbsp;·&nbsp; Happy Birthday! 🎉
+  </footer>
+
+</div><!-- /page -->
+
+<!-- ═══════════════════════════════════
+     SURPRISE MODAL
+═══════════════════════════════════ -->
+<div class="modal-overlay" id="surprise-modal" onclick="closeSurpriseOnOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSurprise()">✕</button>
+    <div class="surprise-emoji">🎁</div>
+    <h3 class="surprise-title">Your Surprise!</h3>
+    <!--
+      ╔══════════════════════════════════════════╗
+      ║  ✏️ SURPRISE MESSAGE                    ║
+      ║  Edit the text inside #surprise-msg     ║
+      ╚══════════════════════════════════════════╝
+    -->
+    <p id="surprise-msg">
+      You are the most precious gift in my life. 🌸<br><br>
+      Every single day with you is a celebration — but today is <em>your</em> day to shine the brightest.
+      I love you more than words can ever say! 💖✨<br><br>
+      <strong>Here's to you, forever and always. 🥂🎂</strong>
+    </p>
+    <div style="margin-top:1.5rem;font-size:2rem;letter-spacing:.5rem;animation:pulse 1.5s infinite">💖🌟💖🌟💖</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PHOTO CHANGE MODAL
+═══════════════════════════════════ -->
+<div id="photo-modal" onclick="closePhotoOnOverlay(event)">
+  <div class="photo-modal-box">
+    <h3>Change Photo 📸</h3>
+    <input type="text" class="pm-input" id="photo-url-input" placeholder="Paste an image URL here…"/>
+    <input type="file" id="photo-file-input" accept="image/*" style="display:none" onchange="applyUpload()"/>
+    <div class="pm-btn-row">
+      <button class="pm-btn pm-btn-apply"  onclick="applyUrl()">Apply URL ✔</button>
+      <button class="pm-btn pm-btn-upload" onclick="document.getElementById('photo-file-input').click()">Upload 📂</button>
+      <button class="pm-btn pm-btn-cancel" onclick="closePhotoModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+/* ─────────────────────────────────
+   1. FLOATING ELEMENTS
+───────────────────────────────── */
+const FLOAT_EMOJIS = ['🎈','💖','⭐','🌸','✨','💫','🎀','🦋','🌺','💕','🎊','🌟','🎉'];
+const floatiesEl   = document.getElementById('floaties');
+
+function spawnFloaty() {
+  const el = document.createElement('div');
+  el.className   = 'floaty';
+  el.textContent = FLOAT_EMOJIS[Math.floor(Math.random() * FLOAT_EMOJIS.length)];
+  el.style.left        = Math.random() * 100 + 'vw';
+  el.style.fontSize    = (1.5 + Math.random() * 2.5) + 'rem';
+  const dur = 8 + Math.random() * 12;
+  el.style.animationDuration = dur + 's';
+  el.style.animationDelay   = (Math.random() * -dur) + 's';
+  floatiesEl.appendChild(el);
+  setTimeout(() => el.remove(), (dur + 2) * 1000);
+}
+for (let i = 0; i < 20; i++) spawnFloaty();
+setInterval(spawnFloaty, 1500);
+
+
+/* ─────────────────────────────────
+   2. CONFETTI ENGINE
+───────────────────────────────── */
+const canvas = document.getElementById('confetti-canvas');
+const ctx    = canvas.getContext('2d');
+let pieces   = [];
+const COLORS = ['#ffb3c6','#cdb4db','#bde0fe','#ffd6a5','#caffbf','#ff8fab','#c77dff','#4cc9f0','#ffee93'];
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Piece {
+  constructor(x, y, burst) {
+    this.x      = x ?? Math.random() * canvas.width;
+    this.y      = y ?? -20;
+    this.size   = 6 + Math.random() * 8;
+    this.color  = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.vx     = (Math.random() - .5) * (burst ? 8 : 3);
+    this.vy     = burst ? (-6 - Math.random() * 6) : (2 + Math.random() * 3);
+    this.rot    = Math.random() * 360;
+    this.rotSpd = (Math.random() - .5) * 6;
+    this.shape  = ['rect','circle','star'][Math.floor(Math.random() * 3)];
+    this.alpha  = 1;
+    this.grav   = burst ? .25 : 0;
+  }
+  update() {
+    this.x   += this.vx;
+    this.vy  += this.grav;
+    this.y   += this.vy;
+    this.rot += this.rotSpd;
+    if (!this.grav) this.alpha -= .003;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.alpha);
+    ctx.fillStyle   = this.color;
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot * Math.PI / 180);
+    if (this.shape === 'circle') {
+      ctx.beginPath(); ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2); ctx.fill();
+    } else if (this.shape === 'star') {
+      drawStar(ctx, 5, this.size / 2, this.size / 4); ctx.fill();
+    } else {
+      ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+    }
+    ctx.restore();
+  }
+}
+
+function drawStar(c, spikes, outerR, innerR) {
+  let rot = (Math.PI / 2) * 3, step = Math.PI / spikes;
+  c.beginPath(); c.moveTo(0, -outerR);
+  for (let i = 0; i < spikes; i++) {
+    c.lineTo(Math.cos(rot) * outerR, Math.sin(rot) * outerR); rot += step;
+    c.lineTo(Math.cos(rot) * innerR, Math.sin(rot) * innerR); rot += step;
+  }
+  c.closePath();
+}
+
+function burstConfetti(x, y, n = 80) {
+  for (let i = 0; i < n; i++) pieces.push(new Piece(x, y, true));
+}
+
+setInterval(() => { if (pieces.length < 120) pieces.push(new Piece()); }, 300);
+
+(function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  pieces = pieces.filter(p => p.y < canvas.height + 60 && p.alpha > 0);
+  pieces.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(loop);
+})();
+
+
+/* ─────────────────────────────────
+   3. MUSIC PLAYER
+───────────────────────────────── */
+const audio  = document.getElementById('bg-music');
+const toggle = document.getElementById('music-toggle');
+const eqBars = document.getElementById('eq-bars');
+let   playing = false;
+
+function setPlaying(state) {
+  playing = state;
+  toggle.innerHTML = state ? '&#9646;&#9646;' : '&#9654;';
+  eqBars.classList.toggle('paused', !state);
+}
+
+toggle.addEventListener('click', () => {
+  if (playing) { audio.pause(); setPlaying(false); }
+  else         { audio.play().catch(() => {}); setPlaying(true); }
+});
+
+// Try autoplay on first page interaction
+document.addEventListener('click', function tryPlay() {
+  if (!playing) audio.play().then(() => setPlaying(true)).catch(() => {});
+  document.removeEventListener('click', tryPlay);
+}, { once: true });
+
+
+/* ─────────────────────────────────
+   4. SURPRISE MODAL
+───────────────────────────────── */
+function openSurprise() {
+  document.getElementById('surprise-modal').classList.add('open');
+  burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 130);
+}
+function closeSurprise() { document.getElementById('surprise-modal').classList.remove('open'); }
+function closeSurpriseOnOverlay(e) { if (e.target.id === 'surprise-modal') closeSurprise(); }
+
+
+/* ─────────────────────────────────
+   5. SCROLL TO GALLERY
+───────────────────────────────── */
+function scrollToGallery() {
+  document.getElementById('gallery-section').scrollIntoView({ behavior: 'smooth' });
+  burstConfetti(window.innerWidth / 2, window.innerHeight * .7, 60);
+}
+
+
+/* ─────────────────────────────────
+   6. PHOTO CHANGE MODAL
+───────────────────────────────── */
+let activePhotoIdx = null;
+
+function openPhotoModal(idx, e) {
+  e.stopPropagation();
+  activePhotoIdx = idx;
+  document.getElementById('photo-url-input').value = '';
+  document.getElementById('photo-file-input').value = '';
+  document.getElementById('photo-modal').classList.add('open');
+}
+function closePhotoModal() {
+  document.getElementById('photo-modal').classList.remove('open');
+  activePhotoIdx = null;
+}
+function closePhotoOnOverlay(e) { if (e.target.id === 'photo-modal') closePhotoModal(); }
+
+function setPhoto(src) {
+  if (activePhotoIdx === null) return;
+  const slot = document.querySelector(`.photo-slot[data-index="${activePhotoIdx}"] img`);
+  if (slot) slot.src = src;
+  closePhotoModal();
+}
+function applyUrl() {
+  const url = document.getElementById('photo-url-input').value.trim();
+  if (!url) { alert('Please paste a valid image URL 🌸'); return; }
+  setPhoto(url);
+}
+function applyUpload() {
+  const file = document.getElementById('photo-file-input').files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => setPhoto(e.target.result);
+  r.readAsDataURL(file);
+}
+
+
+/* ─────────────────────────────────
+   7. SCROLL REVEAL
+───────────────────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer  = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 90);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+
+/* ─────────────────────────────────
+   8. CLICK-ANYWHERE SPARKLE
+───────────────────────────────── */
+document.addEventListener('click', e => {
+  if (['BUTTON','INPUT'].includes(e.target.tagName)) return;
+  burstConfetti(e.clientX, e.clientY, 22);
+});
+</script>
+</body>
+</html>
